@@ -24,13 +24,6 @@
       "qr_image": "/img/bpi-qr.png",
       "note": "Transfer fees may apply.",
       "account_name": ""
-    },
-    {
-      "id": "unionbank",
-      "label": "UnionBank",
-      "qr_image": "",
-      "note": "Transfer fees may apply.",
-      "account_name": ""
     }
   ]
 }
