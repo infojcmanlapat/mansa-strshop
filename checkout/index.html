@@ -55,6 +55,8 @@
 <p class="note" style="margin-top:0;margin-bottom:12px">We will use this email to send your download link after we confirm the payment.</p>
 <div class="f"><label for="nm">Full name</label><input id="nm" name="name" type="text" autocomplete="name" required placeholder="Juan Dela Cruz"></div>
 <div class="f"><label for="em">Email for your download link</label><input id="em" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="f"><label for="em2">Confirm email</label><input id="em2" type="email" autocomplete="email" required placeholder="you@example.com"><p class="err" id="em2err" hidden>Emails don't match</p></div>
+<div class="f"><label for="mob">Mobile number</label><input id="mob" name="mobile" type="tel" autocomplete="tel" inputmode="tel" required placeholder="09XXXXXXXXX or +63 9XXXXXXXXX"><p class="note" style="margin-top:6px">Philippine numbers (09… or +63 9…) or an international number starting with +.</p><p class="err" id="moberr" hidden></p></div>
 <div class="f">
 <label for="slip">Upload your payment screenshot</label>
 <p class="note" style="margin-top:0;margin-bottom:8px">JPG, PNG or WebP, up to 5 MB.</p>
@@ -63,7 +65,7 @@
 <p class="err" id="sliperr" hidden></p>
 </div>
 <button class="btn btn-or" type="submit" id="pay" disabled aria-describedby="payn" style="width:100%">Complete Order</button>
-<p class="note" id="payn">Complete Order stays off until your name, email and payment screenshot are in. We will email the order and the screenshot to the shop. You will get your download link once the payment is verified. Questions? <a href="mailto:str@jcmsite.com" style="text-decoration:underline">str@jcmsite.com</a></p>
+<p class="note" id="payn">Complete Order stays off until your name, both emails (they must match), mobile number and payment screenshot are in. We will email the order and the screenshot to the shop. You will get your download link once the payment is verified. Questions? <a href="mailto:str@jcmsite.com" style="text-decoration:underline">str@jcmsite.com</a></p>
 <p class="ok" id="coMsg" role="status" hidden></p></form></div>
 <aside class="sum" style="margin-top:0;padding:0;overflow:hidden"><h2 class="hf" style="font-size:22px;padding:16px 16px 4px">Your order</h2><div id="osum"></div><p class="note" style="padding:0 16px 16px"><a href="/cart/" style="text-decoration:underline">Edit cart</a></p></aside></div></div>
 </main>

@@ -96,20 +96,52 @@ else{openp.removeAttribute('href');openp.hidden=true}}
 if(hid)hid.value=m.label}
 document.querySelectorAll('.paymethod').forEach(function(b){b.addEventListener('click',function(){applyMethod(b)})});
 function setErr(t){if(!ferr)return;if(!t){ferr.hidden=true;ferr.textContent='';return}ferr.hidden=false;ferr.textContent=t}
+function digitsPlus(s){return String(s||'').trim().replace(/[\s\-]/g,'')}
+function validEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)}
+function emailsMatch(){
+var a=(document.getElementById('em')&&document.getElementById('em').value||'').trim();
+var b=(document.getElementById('em2')&&document.getElementById('em2').value||'').trim();
+return !!a&&!!b&&a.toLowerCase()===b.toLowerCase()}
+function validMobile(raw){
+var s=digitsPlus(raw);
+if(/^09\d{9}$/.test(s))return true;
+if(/^\+\d{7,15}$/.test(s))return true;
+return false}
+function canonicalMobile(raw){
+var s=digitsPlus(raw);
+if(/^09\d{9}$/.test(s))return '+63'+s.slice(1);
+return s}
 function checkReady(){
 if(!f||!btn)return false;
 var nm=(document.getElementById('nm')&&document.getElementById('nm').value||'').trim();
 var em=(document.getElementById('em')&&document.getElementById('em').value||'').trim();
-var emOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+var em2=(document.getElementById('em2')&&document.getElementById('em2').value||'').trim();
+var mob=(document.getElementById('mob')&&document.getElementById('mob').value||'').trim();
+var emOk=validEmail(em), match=emailsMatch(), mobOk=validMobile(mob);
+var em2err=document.getElementById('em2err');
+if(em2err)em2err.hidden=!(em2&&!match)
+var moberr=document.getElementById('moberr');
+if(moberr){
+if(mob&&!mobOk){moberr.hidden=false;moberr.textContent='Enter a Philippine number (09… or +63 9…) or an international number starting with +.'}
+else{moberr.hidden=true;moberr.textContent=''}}
 var cartOk=lastLs.length>0&&lastT&&!lastT.tba;
-var ok=cartOk&&nm.length>1&&emOk&&fileOk;
+var ok=cartOk&&nm.length>1&&emOk&&match&&mobOk&&fileOk;
 btn.disabled=!ok;return ok}
-function itemsText(ls,t,rf){
+function itemsText(ls,t,rf,buyer){
 var lines=ls.map(function(l){
 var unit=l.b.price_php==null?'Price coming soon':peso(l.b.price_php);
 var lineTot=l.b.price_php==null?'—':peso(l.b.price_php*l.qty);
 return l.qty+' \u00d7 '+l.b.title+' \u2014 '+lineTot+(l.qty>1?' ('+unit+' each)':'')});
-lines.push('Total: '+subText(t));lines.push('Reference: '+rf);lines.push('Payment method: '+currentMethod().label);return lines.join('\n')}
+buyer=buyer||{};
+var head=[];
+if(buyer.name)head.push('Buyer name: '+buyer.name);
+if(buyer.email)head.push('Email: '+buyer.email);
+if(buyer.mobile)head.push('Mobile: '+buyer.mobile);
+head.push('Payment method: '+currentMethod().label);
+head.push('Reference: '+rf);
+head.push('');
+head.push('Order:');
+return head.concat(lines,['Total: '+subText(t)]).join('\n')}
 function paint(){
 getCatalog().then(function(cat){
 var ls=linesOf(cat),t=totals(ls);lastLs=ls;lastT=t;
@@ -135,16 +167,21 @@ f.addEventListener('change',checkReady);
 f.addEventListener('submit',function(e){
 e.preventDefault();
 if(!checkReady()){if(f.reportValidity)f.reportValidity();return}
+var buyerName=(document.getElementById('nm').value||'').trim();
+var buyerEmail=(document.getElementById('em').value||'').trim();
+var buyerMobile=canonicalMobile(document.getElementById('mob').value||'');
+document.getElementById('em').value=buyerEmail;
+document.getElementById('mob').value=buyerMobile;
 if(document.getElementById('fosub'))document.getElementById('fosub').value='New ebook order '+ref;
-if(document.getElementById('foreply'))document.getElementById('foreply').value=document.getElementById('em').value.trim();
+if(document.getElementById('foreply'))document.getElementById('foreply').value=buyerEmail;
 if(document.getElementById('foref'))document.getElementById('foref').value=ref;
 if(document.getElementById('fotot'))document.getElementById('fotot').value=subText(lastT);
-if(document.getElementById('foitems'))document.getElementById('foitems').value=itemsText(lastLs,lastT,ref);
+if(document.getElementById('foitems'))document.getElementById('foitems').value=itemsText(lastLs,lastT,ref,{name:buyerName,email:buyerEmail,mobile:buyerMobile});
 if(document.getElementById('fomethod'))document.getElementById('fomethod').value=currentMethod().label;
 var mock=!!window.__MANSA_MOCK_SUBMIT__||f.getAttribute('data-mock')==='1';
 if(mock){
 if(msg){msg.hidden=false;msg.textContent='Order ready (test). Nothing was sent.'}
-document.dispatchEvent(new CustomEvent('checkout:mocksubmit',{detail:{ref:ref,total:subText(lastT),method:currentMethod().label}}));
+document.dispatchEvent(new CustomEvent('checkout:mocksubmit',{detail:{ref:ref,total:subText(lastT),method:currentMethod().label,email:buyerEmail,mobile:buyerMobile,name:buyerName}}));
 location.href='/checkout/thanks/';return}
 f.submit()})}
 document.addEventListener('cart:change',paint);paint()}
