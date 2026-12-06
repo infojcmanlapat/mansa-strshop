@@ -24,6 +24,15 @@
       "qr_image": "/img/bpi-qr.png",
       "note": "Transfer fees may apply.",
       "account_name": ""
+    },
+    {
+      "id": "paypal",
+      "label": "PayPal",
+      "qr_image": "/img/paypal-qr.png",
+      "note": "Scan with the PayPal app. Good for buyers outside the Philippines.",
+      "account_name": "",
+      "open_url": "https://www.paypal.com/qrcodes/p2pqrc/JNJULPV8A9B8J",
+      "open_label": "Open in PayPal"
     }
   ]
 }

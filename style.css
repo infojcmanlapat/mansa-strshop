@@ -185,7 +185,7 @@ form input:invalid:not(:placeholder-shown){border-color:#b3261e}
 .paygrid{display:grid;gap:16px}
 .qrwrap{max-width:280px}
 .pay-qr,.gcash-qr{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
-.save-qr{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;font-weight:700;font-size:14px;text-decoration:underline;color:var(--ink)}
+.qr-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.save-qr{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;text-decoration:underline;color:var(--ink)}.open-pay{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 14px;border-radius:8px;background:#003087;color:#fff;font-weight:700;font-size:14px;text-decoration:none}.open-pay:hover{background:#001c64}.open-pay[hidden]{display:none}
 .qr-ph{width:100%;aspect-ratio:1;border:2px dashed #cfc5be;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;background:#faf6f3;color:var(--mut)}
 .qr-ph strong{color:var(--ink);font-size:14px;margin-bottom:6px}
 .payrows{display:grid;gap:8px;align-content:start}

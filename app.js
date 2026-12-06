@@ -82,14 +82,17 @@ var fileOk=false,prevUrl=null,ref=orderRef(),lastT=null,lastLs=[];
 if(refEl)refEl.textContent=ref;
 function currentMethod(){
 var on=document.querySelector('.paymethod[aria-selected="true"]')||document.querySelector('.paymethod');
-if(!on)return{id:'',label:'',qr:'',note:'',download:''};
-return{id:on.getAttribute('data-method')||'',label:on.getAttribute('data-label')||on.textContent.trim(),qr:on.getAttribute('data-qr')||'',note:on.getAttribute('data-note')||'',download:on.getAttribute('data-download')||''}}
+if(!on)return{id:'',label:'',qr:'',note:'',download:'',openUrl:'',openLabel:''};
+return{id:on.getAttribute('data-method')||'',label:on.getAttribute('data-label')||on.textContent.trim(),qr:on.getAttribute('data-qr')||'',note:on.getAttribute('data-note')||'',download:on.getAttribute('data-download')||'',openUrl:on.getAttribute('data-open-url')||'',openLabel:on.getAttribute('data-open-label')||''}}
 function applyMethod(btn){
 document.querySelectorAll('.paymethod').forEach(function(b){b.setAttribute('aria-selected',b===btn?'true':'false')});
-var m=currentMethod(),img=document.getElementById('payqr'),save=document.getElementById('saveqr'),note=document.getElementById('paynote'),hid=document.getElementById('fomethod');
+var m=currentMethod(),img=document.getElementById('payqr'),save=document.getElementById('saveqr'),note=document.getElementById('paynote'),hid=document.getElementById('fomethod'),openp=document.getElementById('openpay');
 if(img&&m.qr){img.src=m.qr;img.alt=m.label+' QR code. Scan to pay. '+(m.note||'Transfer fees may apply.')}
 if(save&&m.qr){save.href=m.qr;save.setAttribute('download',m.download||('mansa-realty-'+m.id+'-qr.jpg'))}
 if(note){note.textContent=m.note||'';note.hidden=!m.note}
+if(openp){
+if(m.openUrl){openp.href=m.openUrl;openp.textContent=m.openLabel||('Open in '+m.label);openp.hidden=false}
+else{openp.removeAttribute('href');openp.hidden=true}}
 if(hid)hid.value=m.label}
 document.querySelectorAll('.paymethod').forEach(function(b){b.addEventListener('click',function(){applyMethod(b)})});
 function setErr(t){if(!ferr)return;if(!t){ferr.hidden=true;ferr.textContent='';return}ferr.hidden=false;ferr.textContent=t}
