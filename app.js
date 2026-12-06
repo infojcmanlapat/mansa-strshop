@@ -38,6 +38,7 @@ var mb=document.getElementById('menubtn'),mn=document.getElementById('mnav');if(
 var grid=document.getElementById('grid');if(grid)initCatalog(grid);
 var cp=document.getElementById('cartpage');if(cp)initCart(cp);
 var cop=document.getElementById('checkoutpage');if(cop)initCheckout(cop);
+var th=document.getElementById('thankspage');if(th)initThanks();
 });
 function initCatalog(grid){
 var cards=[].slice.call(grid.children),q='',cat='All',sort='featured',qi=document.getElementById('q'),hq=document.getElementById('hq'),sel=document.getElementById('sort'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
@@ -59,9 +60,89 @@ function initCart(root){function r(){getCatalog().then(function(cat){var ls=line
 if(!ls.length){root.innerHTML='<div class="emptycart"><h2 class="hf" style="font-size:28px">Your cart is empty</h2><p>Browse the ebooks and add the ones you want.</p><a class="btn btn-or" href="/#catalog">Browse ebooks</a></div>';return}
 root.innerHTML='<div class="co"><div><ul class="lines">'+ls.map(function(l){return lineHTML(l,true)}).join('')+'</ul></div><aside class="sum"><h2 class="hf" style="font-size:22px;margin-bottom:8px">Order summary</h2><div class="row"><span>'+t.n+(t.n===1?' item':' items')+'</span><span></span></div><div class="row tot"><span>Subtotal</span><span>'+subText(t)+'</span></div>'+(t.tba?'<p class="note">Some prices are still to be announced (TBA).</p>':'')+'<a class="btn btn-or" href="/checkout/">Continue to checkout</a><a class="btn btn-dk" href="/#catalog" style="margin-top:8px">Keep browsing</a></aside></div>'})}
 bindCtl(root);document.addEventListener('cart:change',r);r()}
-function initCheckout(root){getCatalog().then(function(cat){var ls=linesOf(cat),t=totals(ls),box=document.getElementById('osum');
-function paint(){var ls2=linesOf(cat),t2=totals(ls2);box.innerHTML=ls2.length?'<ul class="lines" style="border:0">'+ls2.map(function(l){return lineHTML(l,false)}).join('')+'</ul><div class="row tot" style="padding:14px"><span>Subtotal</span><span>'+subText(t2)+'</span></div>':'<div class="emptycart" style="border:0"><p>Your cart is empty.</p><a class="btn btn-or" href="/#catalog">Browse ebooks</a></div>'}
-paint();document.addEventListener('cart:change',paint)});
-var f=document.getElementById('coform'),msg=document.getElementById('coMsg');
-f.addEventListener('submit',function(e){e.preventDefault();if(!f.checkValidity()){f.reportValidity();return}msg.hidden=false;msg.textContent='Thanks. Online payment is not open yet, so nothing was sent, charged or saved. Please check back soon.'})}
+function orderRef(){
+var k='mansa_order_ref_v1';
+try{var s=sessionStorage.getItem(k);if(s&&/^STR-\d{8}-[A-Z0-9]{4}$/.test(s))return s}catch(e){}
+var day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
+var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',x='',buf=new Uint8Array(4);
+(window.crypto||window.msCrypto).getRandomValues(buf);
+for(var i=0;i<4;i++)x+=chars[buf[i]%chars.length];
+var r='STR-'+day+'-'+x;
+try{sessionStorage.setItem(k,r)}catch(e){}
+return r}
+function initThanks(){
+try{localStorage.removeItem(KEY);sessionStorage.removeItem('mansa_order_ref_v1')}catch(e){}
+badge();document.dispatchEvent(new CustomEvent('cart:change'))}
+function initCheckout(root){
+var MAX=5*1024*1024,ACCEPT={'image/jpeg':1,'image/png':1,'image/webp':1,'image/gif':1,'image/jpg':1};
+var f=document.getElementById('coform'),msg=document.getElementById('coMsg'),btn=document.getElementById('pay');
+var file=document.getElementById('slip'),prev=document.getElementById('slipprev'),ferr=document.getElementById('sliperr');
+var refEl=document.getElementById('oref'),amtEl=document.getElementById('oamt'),box=document.getElementById('osum');
+var fileOk=false,prevUrl=null,ref=orderRef(),lastT=null,lastLs=[];
+if(refEl)refEl.textContent=ref;
+function currentMethod(){
+var on=document.querySelector('.paymethod[aria-selected="true"]')||document.querySelector('.paymethod');
+if(!on)return{id:'',label:'',qr:'',note:'',download:''};
+return{id:on.getAttribute('data-method')||'',label:on.getAttribute('data-label')||on.textContent.trim(),qr:on.getAttribute('data-qr')||'',note:on.getAttribute('data-note')||'',download:on.getAttribute('data-download')||''}}
+function applyMethod(btn){
+document.querySelectorAll('.paymethod').forEach(function(b){b.setAttribute('aria-selected',b===btn?'true':'false')});
+var m=currentMethod(),img=document.getElementById('payqr'),save=document.getElementById('saveqr'),note=document.getElementById('paynote'),hid=document.getElementById('fomethod');
+if(img&&m.qr){img.src=m.qr;img.alt=m.label+' QR code. Scan to pay. '+(m.note||'Transfer fees may apply.')}
+if(save&&m.qr){save.href=m.qr;save.setAttribute('download',m.download||('mansa-realty-'+m.id+'-qr.jpg'))}
+if(note){note.textContent=m.note||'';note.hidden=!m.note}
+if(hid)hid.value=m.label}
+document.querySelectorAll('.paymethod').forEach(function(b){b.addEventListener('click',function(){applyMethod(b)})});
+function setErr(t){if(!ferr)return;if(!t){ferr.hidden=true;ferr.textContent='';return}ferr.hidden=false;ferr.textContent=t}
+function checkReady(){
+if(!f||!btn)return false;
+var nm=(document.getElementById('nm')&&document.getElementById('nm').value||'').trim();
+var em=(document.getElementById('em')&&document.getElementById('em').value||'').trim();
+var emOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+var cartOk=lastLs.length>0&&lastT&&!lastT.tba;
+var ok=cartOk&&nm.length>1&&emOk&&fileOk;
+btn.disabled=!ok;return ok}
+function itemsText(ls,t,rf){
+var lines=ls.map(function(l){
+var unit=l.b.price_php==null?'Price coming soon':peso(l.b.price_php);
+var lineTot=l.b.price_php==null?'—':peso(l.b.price_php*l.qty);
+return l.qty+' \u00d7 '+l.b.title+' \u2014 '+lineTot+(l.qty>1?' ('+unit+' each)':'')});
+lines.push('Total: '+subText(t));lines.push('Reference: '+rf);lines.push('Payment method: '+currentMethod().label);return lines.join('\n')}
+function paint(){
+getCatalog().then(function(cat){
+var ls=linesOf(cat),t=totals(ls);lastLs=ls;lastT=t;
+if(amtEl)amtEl.textContent=ls.length?subText(t):'\u2014';
+if(!ls.length){root.innerHTML='<div class="emptycart"><h2 class="hf" style="font-size:28px">Your cart is empty</h2><p>Add an ebook before you check out.</p><a class="btn btn-or" href="/#catalog">Browse ebooks</a></div>';return}
+if(box)box.innerHTML='<ul class="lines" style="border:0">'+ls.map(function(l){return lineHTML(l,false)}).join('')+'</ul><div class="row tot" style="padding:14px"><span>Total</span><span>'+subText(t)+'</span></div>'+(t.tba?'<p class="note" style="padding:0 14px 14px">Some prices are still to be announced, so this order cannot be completed yet.</p>':'');
+checkReady()})}
+function onFile(){
+fileOk=false;if(prevUrl){URL.revokeObjectURL(prevUrl);prevUrl=null}
+if(prev){prev.hidden=true;prev.innerHTML=''}
+var fl=file.files&&file.files[0];
+if(!fl){setErr('');checkReady();return}
+var typ=(fl.type||'').toLowerCase(),name=(fl.name||'').toLowerCase(),byExt=/\.(jpe?g|png|webp|gif)$/.test(name);
+if(!(ACCEPT[typ]||(!typ&&byExt))){setErr('Please upload an image file (JPG, PNG or WebP).');file.value='';checkReady();return}
+if(fl.size>MAX){setErr('That image is too large. Please use a file of 5 MB or less.');file.value='';checkReady();return}
+setErr('');fileOk=true;prevUrl=URL.createObjectURL(fl);
+if(prev){prev.hidden=false;prev.innerHTML='<img src="'+prevUrl+'" alt="Preview of your payment screenshot">'}
+checkReady()}
+if(file)file.addEventListener('change',onFile);
+if(f){
+f.addEventListener('input',checkReady);
+f.addEventListener('change',checkReady);
+f.addEventListener('submit',function(e){
+e.preventDefault();
+if(!checkReady()){if(f.reportValidity)f.reportValidity();return}
+if(document.getElementById('fosub'))document.getElementById('fosub').value='New ebook order '+ref;
+if(document.getElementById('foreply'))document.getElementById('foreply').value=document.getElementById('em').value.trim();
+if(document.getElementById('foref'))document.getElementById('foref').value=ref;
+if(document.getElementById('fotot'))document.getElementById('fotot').value=subText(lastT);
+if(document.getElementById('foitems'))document.getElementById('foitems').value=itemsText(lastLs,lastT,ref);
+if(document.getElementById('fomethod'))document.getElementById('fomethod').value=currentMethod().label;
+var mock=!!window.__MANSA_MOCK_SUBMIT__||f.getAttribute('data-mock')==='1';
+if(mock){
+if(msg){msg.hidden=false;msg.textContent='Order ready (test). Nothing was sent.'}
+document.dispatchEvent(new CustomEvent('checkout:mocksubmit',{detail:{ref:ref,total:subText(lastT),method:currentMethod().label}}));
+location.href='/checkout/thanks/';return}
+f.submit()})}
+document.addEventListener('cart:change',paint);paint()}
 })();

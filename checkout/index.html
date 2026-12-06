@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Checkout | Mansa Realty Ebook Store</title>
-<meta name="description" content="Checkout for Mansa Realty ebooks. Online payment is coming soon.">
+<meta name="description" content="Pay by QR (GCash, Maya or bank app) and complete your Mansa Realty ebook order.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://strshop.jcmsite.com/checkout/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Mansa Realty Ebook Store"><meta property="og:title" content="Checkout | Mansa Realty Ebook Store"><meta property="og:description" content="Checkout for Mansa Realty ebooks. Online payment is coming soon."><meta property="og:url" content="https://strshop.jcmsite.com/checkout/"><meta property="og:image" content="https://strshop.jcmsite.com/img/og.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Mansa Realty Ebook Store"><meta property="og:title" content="Checkout | Mansa Realty Ebook Store"><meta property="og:description" content="Pay by QR (GCash, Maya or bank app) and complete your Mansa Realty ebook order."><meta property="og:url" content="https://strshop.jcmsite.com/checkout/"><meta property="og:image" content="https://strshop.jcmsite.com/img/og.png">
 <meta name="theme-color" content="#131417">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,13 +29,43 @@
 <main id="main">
 <div class="wrap page"><h1 class="hf">Checkout</h1>
 <div class="co" id="checkoutpage"><div>
-<div class="soon" role="note"><strong>Online payment is coming soon</strong><p>We are setting up secure checkout. Soon you will be able to pay with GCash, Maya, QR Ph or card (through PayMongo) and get your PDF ebooks instantly. Nothing is charged or sent from this page yet.</p><div class="pays" aria-label="Planned payment methods"><span>GCash</span><span>Maya</span><span>QR Ph</span><span>Visa</span><span>Mastercard</span></div></div>
-<form id="coform" autocomplete="on"><h2 class="hf" style="font-size:22px;margin:6px 0 12px">Your details</h2>
-<div class="f"><label for="nm">Full name</label><input id="nm" type="text" autocomplete="name" required placeholder="Juan Dela Cruz"></div>
-<div class="f"><label for="em">Email for your download link</label><input id="em" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-<button class="btn btn-or" type="submit" id="pay" disabled aria-describedby="payn" style="width:100%">Pay now · coming soon</button>
-<p class="note" id="payn">The details above are not submitted, stored or emailed anywhere yet. Questions? <a href="mailto:str@jcmsite.com" style="text-decoration:underline">str@jcmsite.com</a></p><p class="ok" id="coMsg" role="status" hidden></p></form></div>
-<aside class="sum" style="margin-top:0;padding:0;overflow:hidden"><h2 class="hf" style="font-size:22px;padding:16px 16px 4px">Order summary</h2><div id="osum"></div><p class="note" style="padding:0 16px 16px"><a href="/cart/" style="text-decoration:underline">Edit cart</a></p></aside></div></div>
+<section class="paybox" aria-labelledby="payh">
+<h2 class="hf" id="payh">Pay by QR</h2>
+<p class="paylead">Pay by QR (GCash, Maya or bank app). Scan the code with your chosen app and send the exact amount. If you are paying on this phone, save the QR first, then upload it in your app.</p>
+<div class="paymethods" role="tablist" aria-label="Payment method"><button type="button" class="paymethod" role="tab" id="tab-gcash" aria-selected="true" aria-controls="payqr" data-method="gcash" data-label="GCash" data-qr="/img/gcash-qr.jpg" data-note="Transfer fees may apply." data-download="mansa-realty-gcash-qr.jpg">GCash</button><button type="button" class="paymethod" role="tab" id="tab-maya" aria-selected="false" aria-controls="payqr" data-method="maya" data-label="Maya" data-qr="/img/maya-qr.jpg" data-note="Transfer fees may apply." data-download="mansa-realty-maya-qr.jpg">Maya</button><button type="button" class="paymethod" role="tab" id="tab-bpi" aria-selected="false" aria-controls="payqr" data-method="bpi" data-label="BPI" data-qr="/img/bpi-qr.png" data-note="Transfer fees may apply." data-download="mansa-realty-bpi-qr.png">BPI</button></div>
+<div class="paygrid">
+<div class="qrwrap"><img class="pay-qr" id="payqr" src="/img/gcash-qr.jpg" alt="GCash QR code. Scan to pay. Transfer fees may apply." width="1032" height="1865"><a class="save-qr" id="saveqr" href="/img/gcash-qr.jpg" download="mansa-realty-gcash-qr.jpg">Save QR</a></div>
+<div class="payrows">
+<div class="payrow"><span>Amount to send</span><strong id="oamt">—</strong></div>
+<div class="payrow"><span>Order reference</span><strong class="ref" id="oref">—</strong></div>
+<p class="note">If you can, put the order reference in the payment note so we can match your payment.</p>
+<p class="note" id="paynote">Transfer fees may apply.</p>
+</div></div>
+</section>
+<form id="coform" method="POST" action="https://formsubmit.co/strshop@jcmsite.com" enctype="multipart/form-data" autocomplete="on">
+<input type="hidden" name="_subject" id="fosub" value="New ebook order">
+<input type="hidden" name="_next" value="https://strshop.jcmsite.com/checkout/thanks/">
+<input type="hidden" name="_replyto" id="foreply" value="">
+<input type="hidden" name="order_reference" id="foref" value="">
+<input type="hidden" name="order_total" id="fotot" value="">
+<input type="hidden" name="order_items" id="foitems" value="">
+<input type="hidden" name="payment_method" id="fomethod" value="GCash">
+<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+<h2 class="hf" style="font-size:22px;margin:6px 0 12px">Your details</h2>
+<p class="note" style="margin-top:0;margin-bottom:12px">We will use this email to send your download link after we confirm the payment.</p>
+<div class="f"><label for="nm">Full name</label><input id="nm" name="name" type="text" autocomplete="name" required placeholder="Juan Dela Cruz"></div>
+<div class="f"><label for="em">Email for your download link</label><input id="em" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="f">
+<label for="slip">Upload your payment screenshot</label>
+<p class="note" style="margin-top:0;margin-bottom:8px">JPG, PNG or WebP, up to 5 MB.</p>
+<input id="slip" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+<div id="slipprev" class="slipprev" hidden></div>
+<p class="err" id="sliperr" hidden></p>
+</div>
+<button class="btn btn-or" type="submit" id="pay" disabled aria-describedby="payn" style="width:100%">Complete Order</button>
+<p class="note" id="payn">Complete Order stays off until your name, email and payment screenshot are in. We will email the order and the screenshot to the shop. You will get your download link once the payment is verified. Questions? <a href="mailto:str@jcmsite.com" style="text-decoration:underline">str@jcmsite.com</a></p>
+<p class="ok" id="coMsg" role="status" hidden></p></form></div>
+<aside class="sum" style="margin-top:0;padding:0;overflow:hidden"><h2 class="hf" style="font-size:22px;padding:16px 16px 4px">Your order</h2><div id="osum"></div><p class="note" style="padding:0 16px 16px"><a href="/cart/" style="text-decoration:underline">Edit cart</a></p></aside></div></div>
 </main>
 <footer class="ft"><div class="wrap">
 <div><img src="/img/logo.png" width="1170" height="213" alt="Mansa Realty - Property Management"><p style="margin-top:12px;max-width:340px">Practical ebooks for Airbnb hosts and condo investors in the Philippines, by JC Manlapat.</p></div>

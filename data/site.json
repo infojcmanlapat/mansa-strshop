@@ -1,0 +1,36 @@
+{
+  "contact_email": "str@jcmsite.com",
+  "order_email": "strshop@jcmsite.com",
+  "form_endpoint": "https://formsubmit.co/strshop@jcmsite.com",
+  "gcash_account_name": "",
+  "payment_methods": [
+    {
+      "id": "gcash",
+      "label": "GCash",
+      "qr_image": "/img/gcash-qr.jpg",
+      "note": "Transfer fees may apply.",
+      "account_name": ""
+    },
+    {
+      "id": "maya",
+      "label": "Maya",
+      "qr_image": "/img/maya-qr.jpg",
+      "note": "Transfer fees may apply.",
+      "account_name": ""
+    },
+    {
+      "id": "bpi",
+      "label": "BPI",
+      "qr_image": "/img/bpi-qr.png",
+      "note": "Transfer fees may apply.",
+      "account_name": ""
+    },
+    {
+      "id": "unionbank",
+      "label": "UnionBank",
+      "qr_image": "",
+      "note": "Transfer fees may apply.",
+      "account_name": ""
+    }
+  ]
+}
