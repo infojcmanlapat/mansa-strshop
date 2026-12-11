@@ -41,12 +41,13 @@ var cop=document.getElementById('checkoutpage');if(cop)initCheckout(cop);
 var th=document.getElementById('thankspage');if(th)initThanks();
 });
 function initCatalog(grid){
-var cards=[].slice.call(grid.children),q='',cat='All',sort='featured',qi=document.getElementById('q'),hq=document.getElementById('hq'),sel=document.getElementById('sort'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
+var cards=[].slice.call(grid.querySelectorAll('.card'));cards.forEach(function(c){c.__home=c.parentNode});
+var grouped=grid.classList.contains('groups'),q='',cat='All',sort='featured',qi=document.getElementById('q'),hq=document.getElementById('hq'),sel=document.getElementById('sort'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
 var chips=document.querySelectorAll('.chip');
 function apply(){var s=q.trim().toLowerCase(),vis=[];cards.forEach(function(c){var ok=(cat==='All'||c.dataset.cat===cat)&&(!s||c.dataset.s.indexOf(s)>-1);c.hidden=!ok;if(ok)vis.push(c)});
 var key={title:function(a,b){return a.dataset.t.localeCompare(b.dataset.t)},plo:function(a,b){return pv(a)-pv(b)},phi:function(a,b){return pv(b,1)-pv(a,1)},pages:function(a,b){return b.dataset.pg-a.dataset.pg},featured:function(a,b){return a.dataset.o-b.dataset.o}}[sort];
 function pv(c,hi){var p=c.dataset.p;return p===''?(hi?-1:1e9):+p}
-cards.slice().sort(key).forEach(function(c){grid.appendChild(c)});
+if(grouped){var flat=sort!=='featured';grid.classList.toggle('flat',flat);if(flat){var box=grid.querySelector('.grid.flatbox');if(!box){box=document.createElement('ul');box.className='grid flatbox';grid.appendChild(box)}cards.slice().sort(key).forEach(function(c){box.appendChild(c)})}else{cards.forEach(function(c){var g=c.parentNode;if(g.classList.contains('flatbox'))c.__home.appendChild(c)})}[].slice.call(grid.querySelectorAll('.grp')).forEach(function(g){g.hidden=![].slice.call(g.querySelectorAll('.card')).some(function(c){return !c.hidden})})}else{cards.slice().sort(key).forEach(function(c){grid.appendChild(c)})}
 cnt.textContent=vis.length+(vis.length===1?' ebook':' ebooks')+(cat!=='All'?' in '+cat:'')+(s?' matching \u201C'+q.trim()+'\u201D':'');empty.hidden=vis.length>0}
 function setQ(v){q=v;if(qi&&qi.value!==v)qi.value=v;if(hq&&hq.value!==v)hq.value=v;apply()}
 if(qi)qi.addEventListener('input',function(){setQ(qi.value)});

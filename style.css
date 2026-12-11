@@ -201,3 +201,13 @@ form input:invalid:not(:placeholder-shown){border-color:#b3261e}
 .thanks .btn{margin-top:12px}
 form input[type=file]{height:auto;padding:10px;background:#faf6f3}
 @media(min-width:640px){.paygrid{grid-template-columns:minmax(200px,260px) 1fr;align-items:start}}
+.secintro{color:var(--mut);font-size:15px;margin:-6px 0 14px;max-width:760px}
+.grp{margin:0 0 6px}
+.grp[hidden]{display:none}
+.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+.gh h3{font-size:20px}
+.gh small{color:var(--mut);font-size:13px}
+.gh a{margin-left:auto;font-size:13px;font-weight:700;color:#d35f00;text-transform:uppercase;letter-spacing:.04em}
+.groups.flat .grp{display:none}
+.chip[aria-current="page"]{background:var(--dk);color:#fff;border-color:var(--dk)}
+a.chip{display:inline-flex;align-items:center;text-decoration:none}
