@@ -211,3 +211,5 @@ form input[type=file]{height:auto;padding:10px;background:#faf6f3}
 .groups.flat .grp{display:none}
 .chip[aria-current="page"]{background:var(--dk);color:#fff;border-color:var(--dk)}
 a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.nav a,.mainsite{white-space:nowrap}@media(min-width:900px) and (max-width:1199px){.nav{gap:16px;margin-left:16px}}
+@media(min-width:900px) and (max-width:1099px){.mainsite{display:none}.hsearch{width:150px}.hsearch input{min-width:0}}
