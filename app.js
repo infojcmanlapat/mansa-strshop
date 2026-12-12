@@ -112,6 +112,19 @@ function canonicalMobile(raw){
 var s=digitsPlus(raw);
 if(/^09\d{9}$/.test(s))return '+63'+s.slice(1);
 return s}
+function giftState(){
+var c=document.getElementById('isgift');
+var on=!!(c&&c.checked);
+function v(id){var e=document.getElementById(id);return(e&&e.value||'').trim()}
+return{on:on,name:v('gnm'),email:v('gem'),message:v('gmsg')}}
+function applyGift(){
+var c=document.getElementById('isgift'),box=document.getElementById('giftfields');
+if(!c||!box)return;
+var on=c.checked;box.hidden=!on;
+['gnm','gem','gmsg'].forEach(function(id){var e=document.getElementById(id);if(e){e.disabled=!on;if(id!=='gmsg')e.required=on}})}
+var giftChk=document.getElementById('isgift');
+if(giftChk)giftChk.addEventListener('change',function(){applyGift();checkReady()});
+applyGift();
 function checkReady(){
 if(!f||!btn)return false;
 var nm=(document.getElementById('nm')&&document.getElementById('nm').value||'').trim();
@@ -126,7 +139,10 @@ if(moberr){
 if(mob&&!mobOk){moberr.hidden=false;moberr.textContent='Enter a Philippine number (09… or +63 9…) or an international number starting with +.'}
 else{moberr.hidden=true;moberr.textContent=''}}
 var cartOk=lastLs.length>0&&lastT&&!lastT.tba;
-var ok=cartOk&&nm.length>1&&emOk&&match&&mobOk&&fileOk;
+var g=giftState(),gerr=document.getElementById('gemerr');
+if(gerr)gerr.hidden=!(g.on&&g.email&&!validEmail(g.email));
+var giftOk=!g.on||(g.name.length>1&&validEmail(g.email));
+var ok=cartOk&&nm.length>1&&emOk&&match&&mobOk&&fileOk&&giftOk;
 btn.disabled=!ok;return ok}
 function itemsText(ls,t,rf,buyer){
 var lines=ls.map(function(l){
@@ -138,6 +154,7 @@ var head=[];
 if(buyer.name)head.push('Buyer name: '+buyer.name);
 if(buyer.email)head.push('Email: '+buyer.email);
 if(buyer.mobile)head.push('Mobile: '+buyer.mobile);
+if(buyer.gift&&buyer.gift.on){head.push('GIFT ORDER: Yes');head.push('Gift for: '+buyer.gift.name+' <'+buyer.gift.email+'>, from '+(buyer.name||'the buyer'));if(buyer.gift.message)head.push('Gift message: '+buyer.gift.message)}
 head.push('Payment method: '+currentMethod().label);
 head.push('Reference: '+rf);
 head.push('');
@@ -177,7 +194,7 @@ if(document.getElementById('fosub'))document.getElementById('fosub').value='New 
 if(document.getElementById('foreply'))document.getElementById('foreply').value=buyerEmail;
 if(document.getElementById('foref'))document.getElementById('foref').value=ref;
 if(document.getElementById('fotot'))document.getElementById('fotot').value=subText(lastT);
-if(document.getElementById('foitems'))document.getElementById('foitems').value=itemsText(lastLs,lastT,ref,{name:buyerName,email:buyerEmail,mobile:buyerMobile});
+if(document.getElementById('foitems'))document.getElementById('foitems').value=itemsText(lastLs,lastT,ref,{name:buyerName,email:buyerEmail,mobile:buyerMobile,gift:giftState()});
 if(document.getElementById('fomethod'))document.getElementById('fomethod').value=currentMethod().label;
 var mock=!!window.__MANSA_MOCK_SUBMIT__||f.getAttribute('data-mock')==='1';
 if(mock){

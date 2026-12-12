@@ -57,6 +57,14 @@
 <div class="f"><label for="em">Email for your download link</label><input id="em" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
 <div class="f"><label for="em2">Confirm email</label><input id="em2" type="email" autocomplete="email" required placeholder="you@example.com"><p class="err" id="em2err" hidden>Emails don't match</p></div>
 <div class="f"><label for="mob">Mobile number</label><input id="mob" name="mobile" type="tel" autocomplete="tel" inputmode="tel" required placeholder="09XXXXXXXXX or +63 9XXXXXXXXX"><p class="note" style="margin-top:6px">Philippine numbers (09… or +63 9…) or an international number starting with +.</p><p class="err" id="moberr" hidden></p></div>
+<div class="giftbox">
+<label class="giftchk" for="isgift"><input id="isgift" name="is_gift" type="checkbox" value="Yes"> This is a gift</label>
+<p class="note" style="margin:6px 0 0">Tick this to send the ebook to someone else. We will email it to them, with you copied.</p>
+<div id="giftfields" hidden>
+<div class="f"><label for="gnm">Recipient's name</label><input id="gnm" name="gift_recipient_name" type="text" autocomplete="off" maxlength="120" placeholder="Maria Santos" disabled></div>
+<div class="f"><label for="gem">Recipient's email</label><input id="gem" name="gift_recipient_email" type="email" autocomplete="off" maxlength="200" placeholder="maria@example.com" disabled><p class="err" id="gemerr" hidden>Enter a valid email for the recipient</p></div>
+<div class="f" style="margin-bottom:0"><label for="gmsg">Gift message (optional)</label><textarea id="gmsg" name="gift_message" rows="3" maxlength="400" placeholder="Write a short note for the recipient" disabled></textarea></div>
+</div></div>
 <div class="f">
 <label for="slip">Upload your payment screenshot</label>
 <p class="note" style="margin-top:0;margin-bottom:8px">JPG, PNG or WebP, up to 5 MB.</p>
