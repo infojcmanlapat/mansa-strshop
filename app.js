@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEY='mansa_cart_v1', CATALOG=null, CATP=null;
-var peso=function(n){return '\u20B1'+n.toLocaleString('en-PH')};
+var peso=function(n){n=Math.round(n*100)/100;return '\u20B1'+n.toLocaleString('en-PH',Number.isInteger(n)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})};
 function load(){try{var c=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(c)?c.filter(function(x){return x&&x.id&&x.qty>0}):[]}catch(e){return []}}
 function save(c){try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}badge();document.dispatchEvent(new CustomEvent('cart:change'))}
 function getCatalog(){if(CATALOG)return Promise.resolve(CATALOG);if(!CATP)CATP=fetch('/data/catalog.json').then(function(r){return r.json()}).then(function(j){CATALOG={};j.forEach(function(b){CATALOG[b.id]=b});return CATALOG});return CATP}
@@ -9,7 +9,7 @@ function count(){return load().reduce(function(a,x){return a+x.qty},0)}
 function badge(){var n=count();document.querySelectorAll('[data-cartcount]').forEach(function(e){e.textContent=n;e.dataset.n=n});document.querySelectorAll('[data-cartbtn]').forEach(function(b){b.setAttribute('aria-label','Cart, '+n+(n===1?' item':' items'))})}
 function add(id,q){var c=load(),f=c.find(function(x){return x.id===id});if(f)f.qty+=q||1;else c.push({id:id,qty:q||1});save(c)}
 function setQty(id,q){var c=load();c.forEach(function(x){if(x.id===id)x.qty=q});save(c.filter(function(x){return x.qty>0}))}
-function totals(lines){var sub=0,tba=false,n=0;lines.forEach(function(l){n+=l.qty;if(l.b.price_php==null)tba=true;else sub+=l.b.price_php*l.qty});return{sub:sub,tba:tba,n:n}}
+function totals(lines){var sub=0,tba=false,n=0;lines.forEach(function(l){n+=l.qty;if(l.b.price_php==null)tba=true;else sub+=Math.round(l.b.price_php*100)*l.qty});return{sub:sub/100,tba:tba,n:n}}
 function subText(t){if(!t.n)return peso(0);if(t.tba)return t.sub?peso(t.sub)+' + TBA':'TBA';return peso(t.sub)}
 function linesOf(cat){return load().map(function(x){return{b:cat[x.id],qty:x.qty}}).filter(function(l){return l.b})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
