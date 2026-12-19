@@ -204,3 +204,26 @@ location.href='/checkout/thanks/';return}
 f.submit()})}
 document.addEventListener('cart:change',paint);paint()}
 })();
+/* Reader Testimonials carousel (book pages only; no-op elsewhere) */
+(function(){
+'use strict';
+var cars=document.querySelectorAll('[data-tcar]');if(!cars.length)return;
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+Array.prototype.forEach.call(cars,function(car){
+var track=car.querySelector('.ttrack'),ctl=car.querySelector('.tctl');
+if(!track||!ctl||track.children.length<2)return;
+var n=track.children.length,dots=ctl.querySelectorAll('[data-tdot]'),count=ctl.querySelector('.tcount'),cur=-1,raf=0;
+ctl.hidden=false;
+function idx(){var w=track.clientWidth||1;return Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/w)))}
+function paint(i){if(i===cur)return;cur=i;
+Array.prototype.forEach.call(dots,function(d,k){if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});
+if(count)count.textContent=(i+1)+' / '+n}
+function go(i){i=(i+n)%n;track.scrollTo({left:i*track.clientWidth,behavior:reduce?'auto':'smooth'});paint(i)}
+track.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;paint(idx())})},{passive:true});
+ctl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+if(b.hasAttribute('data-tprev'))go(cur-1);else if(b.hasAttribute('data-tnext'))go(cur+1);else if(b.hasAttribute('data-tdot'))go(+b.getAttribute('data-tdot'))});
+track.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+window.addEventListener('resize',function(){track.scrollLeft=cur*track.clientWidth});
+paint(idx());
+});
+})();
